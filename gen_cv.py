@@ -35,7 +35,11 @@ MNT  = HexColor('#e9fff7')
 BORD = HexColor('#e0e0e0')
 
 # ── Section spacing ───────────────────────────────────────────────────────
-GAP_BETWEEN_SECTIONS = 8 * mm
+GAP_BETWEEN_SECTIONS = 6 * mm
+# Indent of the green-circle entries from the section header line
+ENTRY_INDENT = 4 * mm
+# Indent of descriptions/bullets under a timeline entry (title sits at 6mm)
+SUB_INDENT = 9 * mm
 
 FR = FB = None
 
@@ -251,19 +255,20 @@ def build_certifications(c, cy):
     cy = section_header(c, cy, "CERTIFICATIONS")
 
     certs = [
+        ("AWS Certified Cloud Practitioner", "Amazon Web Services"),
         ("Claude Certified Architect - Foundations (CCAR-F)", "Anthropic"),
     ]
 
     for title, issuer in certs:
-        tl_dot(c, LEFT, cy, current=True)
+        tl_dot(c, LEFT + ENTRY_INDENT, cy, current=True)
 
         c.setFont(FB, 9.5); c.setFillColor(B)
-        c.drawString(LEFT + 6*mm, cy, title)
+        c.drawString(LEFT + ENTRY_INDENT + 6*mm, cy, title)
         tw = c.stringWidth(title, FB, 9.5)
         c.setFont(FB, 9.5); c.setFillColor(M)
-        c.drawString(LEFT + 6*mm + tw + 2*mm, cy, f"· {issuer}")
+        c.drawString(LEFT + ENTRY_INDENT + 6*mm + tw + 2*mm, cy, f"· {issuer}")
 
-        cy -= 3 * mm
+        cy -= 5 * mm
 
     return cy - GAP_BETWEEN_SECTIONS + 3*mm
 
@@ -278,6 +283,7 @@ def build_work_experience(c, cy):
             "lead": "Applying AI-powered development in a fully remote setup with projects like:",
             "bullets": [
                 "extending a logistics management platform with AI capabilities built on Retrieval-Augmented Generation (RAG),",
+                "implementing an AI agent that plans the daily schedule of a mobile car detailing service,",
                 "extracting structured JSON from PDF invoices via OCR,",
                 "developing a RAG-based AI assistant for document Q&A,",
                 "scraping messages from Slack workspaces and Discord servers,",
@@ -297,25 +303,25 @@ def build_work_experience(c, cy):
     ]
 
     for date, title, company, desc, current in jobs:
-        tl_dot(c, LEFT, cy, current)
+        tl_dot(c, LEFT + ENTRY_INDENT, cy, current)
 
         c.setFont(FB, 9.5); c.setFillColor(B)
-        c.drawString(LEFT + 6*mm, cy, title)
+        c.drawString(LEFT + ENTRY_INDENT + 6*mm, cy, title)
         tw = c.stringWidth(title, FB, 9.5)
         c.setFont(FB, 9.5); c.setFillColor(M)
-        c.drawString(LEFT + 6*mm + tw + 2*mm, cy, f"· {company}")
+        c.drawString(LEFT + ENTRY_INDENT + 6*mm + tw + 2*mm, cy, f"· {company}")
 
         c.setFont(FR, 7); c.setFillColor(GR)
         c.drawRightString(RIGHT, cy + 0.5*mm, date)
         cy -= 4.8 * mm
 
         if isinstance(desc, dict):
-            cy = wrap(c, desc["lead"], LEFT + 6*mm, cy, USABLE_W - 6*mm, FR, 8, GR, lh=3.8*mm)
+            cy = wrap(c, desc["lead"], LEFT + ENTRY_INDENT + SUB_INDENT, cy, USABLE_W - ENTRY_INDENT - SUB_INDENT, FR, 8, GR, lh=3.8*mm)
             cy -= 0.5 * mm
-            cy = draw_bullet_list(c, desc["bullets"], LEFT + 6*mm, cy,
-                                   USABLE_W - 6*mm, size=8, color=GR, bullet_color=M, lh=3.8*mm)
+            cy = draw_bullet_list(c, desc["bullets"], LEFT + ENTRY_INDENT + SUB_INDENT, cy,
+                                   USABLE_W - ENTRY_INDENT - SUB_INDENT, size=8, color=GR, bullet_color=M, lh=3.8*mm)
         else:
-            cy = wrap(c, desc, LEFT + 6*mm, cy, USABLE_W - 6*mm, FR, 8, GR, lh=3.8*mm)
+            cy = wrap(c, desc, LEFT + ENTRY_INDENT + SUB_INDENT, cy, USABLE_W - ENTRY_INDENT - SUB_INDENT, FR, 8, GR, lh=3.8*mm)
 
         cy -= 3 * mm
 
@@ -341,20 +347,20 @@ def build_education(c, cy):
     ]
 
     for date, degree, school, extras in edu:
-        tl_dot(c, LEFT, cy)
+        tl_dot(c, LEFT + ENTRY_INDENT, cy)
 
         c.setFont(FB, 9.5); c.setFillColor(B)
-        c.drawString(LEFT + 6*mm, cy, degree)
+        c.drawString(LEFT + ENTRY_INDENT + 6*mm, cy, degree)
         dw = c.stringWidth(degree, FB, 9.5)
         c.setFont(FB, 9.5); c.setFillColor(M)
-        c.drawString(LEFT + 6*mm + dw + 2*mm, cy, f"· {school}")
+        c.drawString(LEFT + ENTRY_INDENT + 6*mm + dw + 2*mm, cy, f"· {school}")
 
         c.setFont(FR, 7); c.setFillColor(GR)
         c.drawRightString(RIGHT, cy + 0.5*mm, date)
         cy -= 4.8 * mm
 
         for line_parts in extras:
-            cy = draw_mixed_line(c, line_parts, LEFT + 6*mm, cy,
+            cy = draw_mixed_line(c, line_parts, LEFT + ENTRY_INDENT + SUB_INDENT, cy,
                                   size=8, color_reg=GR, color_bold=DG, lh=3.8*mm)
 
         cy -= 3 * mm
@@ -420,7 +426,7 @@ def build_skills(c, cy):
             c.setFont(fnt, size); c.setFillColor(col)
             c.drawString(cur_x, cy, name.upper())
             cur_x += c.stringWidth(name.upper(), fnt, size)
-        cy -= 5.4 * mm
+        cy -= 5.0 * mm
     return cy
 
 # ── Entry point ────────────────────────────────────────────────────────────
